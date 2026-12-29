@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyte
+      - if: runner.os == 'Windows'
+        run: pip install pywinpty
+      # tests that need tools missing from the runner (MASM32, Irvine) are skipped
+      - run: python -W ignore -m unittest discover -s tests -v
+
+  windows-app:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: ./tools/windows/build.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AsmLab-windows
+          path: dist/AsmLab*setup.exe
+          if-no-files-found: ignore
