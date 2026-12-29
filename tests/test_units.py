@@ -56,6 +56,12 @@ class CdbParsing(unittest.TestCase):
         self.assertEqual(self.d.read_stack(0x14FE28, 1, 8), [0x7FF812345678])
         self.assertEqual(self.d.backtrace(), [(0, 0, None), (1, 0x76FD7BA9, "KERNEL32")])
 
+    def test_x64_backtrace(self):
+        self.d.c.ANSWERS = {"kn 12": " # Child-SP          RetAddr               Call Site\n"
+                                     "00 00000000`0014fe28 00007ff8`12345678     prog+0x1005\n"
+                                     "01 00000000`0014fe30 00000000`00000000     KERNEL32!BaseThreadInitThunk+0x1d\n"}
+        self.assertEqual(self.d.backtrace(), [(0, 0, None), (1, 0x7FF812345678, "KERNEL32")])
+
     def test_exit(self):
         self.d.c.out = []                       # cdb quits together with the program (-G)
         self.assertFalse(Cdb(type("C", (), {"write": lambda *a: None, "read": lambda *a: None})(), "p").cont(1)[1])

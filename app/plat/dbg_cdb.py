@@ -77,7 +77,7 @@ class Cdb:
         """cdb prints return addresses, so the address of frame N is the return address of frame N-1."""
         res, ret = [], 0
         for ln in self.cmd("kn 12", 5).splitlines():
-            m = re.match(r"^([0-9a-f]{2}) [0-9a-f`]+ ([0-9a-f`]+) (\S+)", ln.strip())
+            m = re.match(r"^([0-9a-f]{2})\s+[0-9a-f`]+\s+([0-9a-f`]+)\s+(\S+)", ln.strip())
             if not m: continue
             mod = re.split(r"[!+]", m.group(3))[0]
             res.append((int(m.group(1), 16), ret, None if mod.lower() == self.module else mod))
