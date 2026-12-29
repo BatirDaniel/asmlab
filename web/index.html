@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>AsmLab</title>
+<link rel="icon" href="/web/logo.svg">
+<link rel="stylesheet" href="/web/fonts.css">
+<link rel="stylesheet" href="/web/style.css">
+</head>
+<body>
+<div id="app">
+  <header id="titlebar">
+    <img src="/web/logo.svg" class="logo" alt="">
+    <nav id="menubar">
+      <div class="menu" data-menu="file">File</div>
+      <div class="menu" data-menu="edit">Edit</div>
+      <div class="menu" data-menu="view">View</div>
+      <div class="menu" data-menu="build">Build</div>
+      <div class="menu" data-menu="debug">Debug</div>
+      <div class="menu" data-menu="tools">Tools</div>
+      <div class="menu" data-menu="window">Window</div>
+      <div class="menu" data-menu="help">Help</div>
+    </nav>
+    <div id="search"><svg viewBox="0 0 16 16" width="12" height="12"><circle cx="6.5" cy="6.5" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 10l4 4" stroke="currentColor" stroke-width="1.5"/></svg>
+      <input id="searchbox" placeholder="Search (Ctrl+Q)" spellcheck="false" autocomplete="off"></div>
+    <div id="wintitle">AsmLab</div>
+  </header>
+
+  <div id="toolbar">
+    <button class="tb" data-cmd="newFile" title="New File (Ctrl+N)"><i class="ic ic-new"></i></button>
+    <button class="tb" data-cmd="openFileDlg" title="Open File (Ctrl+O)"><i class="ic ic-folder"></i></button>
+    <button class="tb" data-cmd="save" title="Save (Ctrl+S)"><i class="ic ic-save"></i></button>
+    <button class="tb" data-cmd="saveAll" title="Save All (Ctrl+Shift+S)"><i class="ic ic-saveall"></i></button>
+    <span class="sep"></span>
+    <button class="tb" data-cmd="undo" title="Undo (Ctrl+Z)"><i class="ic ic-undo"></i></button>
+    <button class="tb" data-cmd="redo" title="Redo (Ctrl+Y)"><i class="ic ic-redo"></i></button>
+    <span class="sep"></span>
+    <select id="config" title="Solution Configurations"><option>Debug</option></select>
+    <select id="platform" title="Solution Platforms">
+      <option value="auto">Auto</option><option value="x86">x86</option><option value="x64">x64</option><option value="dos">DOS (16-bit)</option>
+    </select>
+    <button class="tb run" id="btnStart" data-cmd="debugContinue" title="Start Debugging / Continue (F5)"><i class="ic ic-play"></i><span id="startLabel">Local Windows Debugger</span></button>
+    <button class="tb" data-cmd="runNoDebug" title="Start Without Debugging (Ctrl+F5)"><i class="ic ic-playhollow"></i></button>
+    <span class="sep"></span>
+    <button class="tb" data-cmd="build" title="Build (Ctrl+Shift+B)"><i class="ic ic-build"></i></button>
+    <button class="tb" data-cmd="formatDoc" title="Format Document (Shift+Alt+F)"><i class="ic ic-format"></i></button>
+    <button class="tb" data-cmd="comment" title="Comment Out Selected Lines (Ctrl+K, Ctrl+C)"><i class="ic ic-comment"></i></button>
+    <button class="tb" data-cmd="uncomment" title="Uncomment Selected Lines (Ctrl+K, Ctrl+U)"><i class="ic ic-uncomment"></i></button>
+    <span class="sep"></span>
+    <span id="dbgtools" class="off">
+      <button class="tb" data-cmd="debugStop" title="Stop Debugging (Shift+F5)"><i class="ic ic-stop"></i></button>
+      <button class="tb" data-cmd="debugRestart" title="Restart (Ctrl+Shift+F5)"><i class="ic ic-restart"></i></button>
+      <button class="tb" data-cmd="showNext" title="Show Next Statement"><i class="ic ic-shownext"></i></button>
+      <button class="tb" data-cmd="stepInto" title="Step Into (F11)"><i class="ic ic-stepinto"></i></button>
+      <button class="tb" data-cmd="stepOver" title="Step Over (F10)"><i class="ic ic-stepover"></i></button>
+      <button class="tb" data-cmd="stepOut" title="Step Out (Shift+F11)"><i class="ic ic-stepout"></i></button>
+    </span>
+    <span class="spacer"></span>
+    <button class="tb" data-cmd="options" title="Tools > Options"><i class="ic ic-gear"></i></button>
+  </div>
+
+  <main id="workspace">
+    <section id="center">
+      <div id="editorArea">
+        <div id="tabs"></div>
+        <div id="navbar">
+          <select id="navScope" title="Platform" disabled></select>
+          <select id="navProc" title="Procedures, labels and variables"></select>
+        </div>
+        <div id="editor"></div>
+        <div id="welcome">
+          <img src="/web/logo.svg" alt="">
+          <h1>AsmLab</h1>
+          <p>MASM assembly IDE for macOS</p>
+          <div class="wcols">
+            <div>
+              <h3>Get started</h3>
+              <a data-cmd="newFile"><b>Create a new file</b><span>Start from a 32-bit, 64-bit or DOS template</span></a>
+              <a data-cmd="openFileDlg"><b>Open a file</b><span>Open an .asm file from your computer</span></a>
+              <a data-cmd="addFolder"><b>Open a folder</b><span>Show a folder of programs in Solution Explorer</span></a>
+              <a data-cmd="openSample"><b>Open a sample</b><span>expression32.asm: arithmetic, arrays, output</span></a>
+            </div>
+            <div>
+              <h3>Open recent</h3>
+              <div id="recentList"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="splitter h" data-target="bottom"></div>
+      <div id="bottom">
+        <div id="panels">
+          <div class="panel" id="p-errors">
+            <div class="ptool">
+              <select id="errScope"><option value="current">Current Document</option><option value="open">Open Documents</option></select>
+              <button class="fbtn on" id="fErr" data-sev="error"><i class="sev sev-error"></i><span>0 Errors</span></button>
+              <button class="fbtn on" id="fWarn" data-sev="warning"><i class="sev sev-warning"></i><span>0 Warnings</span></button>
+              <button class="fbtn on" id="fInfo" data-sev="info"><i class="sev sev-info"></i><span>0 Messages</span></button>
+              <select id="errSource"><option value="all">Build + Live Check + Analysis</option><option value="Build">Build Only</option><option value="Live Check">Live Check Only</option><option value="Code Analysis">Code Analysis Only</option></select>
+              <span class="spacer"></span>
+              <input id="errSearch" placeholder="Search Error List" spellcheck="false">
+            </div>
+            <div class="split2">
+              <div class="errwrap"><table class="grid" id="errTable"><thead><tr><th class="c-ic"></th><th data-sort="code">Code</th><th data-sort="msg">Description</th><th data-sort="file">File</th><th data-sort="line">Line</th><th data-sort="source">Source</th></tr></thead><tbody></tbody></table></div>
+              <div id="errDetail" class="empty">Select an error to see what it means and how to fix it.</div>
+            </div>
+          </div>
+          <div class="panel" id="p-output">
+            <div class="ptool">Show output from: <select id="outSrc"><option>Build</option><option>Debug</option></select>
+              <span class="spacer"></span><button class="sm" data-cmd="clearOutput">Clear All</button></div>
+            <pre id="outputText"></pre>
+          </div>
+          <div class="panel" id="p-console">
+            <div class="ptool"><span id="consoleTitle">Program console</span><span class="spacer"></span>
+              <button class="sm" data-cmd="clearConsole">Clear</button><button class="sm" data-cmd="runStop">Stop</button></div>
+            <div id="console" tabindex="0"></div>
+          </div>
+          <div class="panel" id="p-autos">
+            <table class="grid" id="watchTable"><thead><tr><th>Name</th><th>Value</th><th>Type</th><th>Address</th></tr></thead><tbody></tbody></table>
+          </div>
+          <div class="panel" id="p-registers"><div id="regs"></div></div>
+          <div class="panel" id="p-memory">
+            <div class="ptool">Address: <input id="memAddr" spellcheck="false" placeholder="variable name or hex address" style="width:200px">
+              Columns: <select id="memCols"><option>8</option><option selected>16</option><option>32</option></select>
+              Show as: <select id="memUnit"><option value="1">1-byte</option><option value="2">2-byte</option><option value="4">4-byte</option></select></div>
+            <pre id="memory"></pre>
+          </div>
+          <div class="panel" id="p-stack">
+            <table class="grid" id="stackTable"><thead><tr><th>Address</th><th>Value</th><th>Decimal</th><th>Notes</th></tr></thead><tbody></tbody></table>
+          </div>
+          <div class="panel" id="p-callstack">
+            <table class="grid" id="csTable"><thead><tr><th class="c-ic"></th><th>Name</th><th>Line</th><th>Address</th></tr></thead><tbody></tbody></table>
+          </div>
+          <div class="panel" id="p-breakpoints">
+            <div class="ptool"><button class="sm" data-cmd="deleteAllBps">Delete All Breakpoints</button><button class="sm" data-cmd="toggleAllBps">Enable / Disable All</button></div>
+            <table class="grid" id="bpTable"><thead><tr><th class="c-ic"></th><th>File</th><th>Line</th><th>Code</th></tr></thead><tbody></tbody></table>
+          </div>
+        </div>
+        <div id="bottomTabs">
+          <div class="btab" data-panel="errors">Error List</div>
+          <div class="btab" data-panel="output">Output</div>
+          <div class="btab" data-panel="console">Console</div>
+          <div class="btab dbg" data-panel="autos">Autos</div>
+          <div class="btab dbg" data-panel="registers">Registers</div>
+          <div class="btab dbg" data-panel="memory">Memory 1</div>
+          <div class="btab dbg" data-panel="stack">Stack</div>
+          <div class="btab dbg" data-panel="callstack">Call Stack</div>
+          <div class="btab" data-panel="breakpoints">Breakpoints</div>
+          <div class="spacer"></div>
+          <label class="hexsw"><input type="checkbox" id="hexMode" checked> Hexadecimal Display</label>
+        </div>
+      </div>
+    </section>
+    <div class="splitter v" data-target="side"></div>
+    <aside id="side">
+      <div id="sideTabs">
+        <div class="stab active" data-side="explorer">Solution Explorer</div>
+        <div class="stab" data-side="outline">Outline</div>
+        <div class="stab" data-side="reference">Instructions</div>
+      </div>
+      <div class="sidepane active" id="s-explorer">
+        <div class="sidehead">
+          <button class="sm icon" data-cmd="newFile" title="New File">＋</button>
+          <button class="sm icon" data-cmd="addFolder" title="Open Folder"><i class="ic ic-folder"></i></button>
+          <button class="sm icon" data-cmd="refresh" title="Refresh">⟳</button>
+          <button class="sm icon" data-cmd="collapseAll" title="Collapse All">⊟</button>
+          <input id="treeFilter" placeholder="Search Solution Explorer" spellcheck="false">
+        </div>
+        <div id="tree" tabindex="0"></div>
+      </div>
+      <div class="sidepane" id="s-outline"><div id="outline"></div></div>
+      <div class="sidepane" id="s-reference">
+        <div class="sidehead"><input id="refFilter" placeholder="Search instructions (div, jg, loop...)" spellcheck="false"></div>
+        <div id="reference"></div>
+      </div>
+    </aside>
+  </main>
+
+  <footer id="status">
+    <span id="stText">Ready</span>
+    <span id="stIssues" title="Error List"><i class="sev sev-error w"></i><span id="stErr">0</span><i class="sev sev-warning w"></i><span id="stWarn">0</span></span>
+    <span id="stCheck"></span>
+    <span class="spacer"></span>
+    <span id="stPos">Ln 1, Col 1</span>
+    <span id="stSel"></span>
+    <span id="stIndent">SPC</span>
+    <span>LF</span>
+    <span id="stKind"></span>
+  </footer>
+</div>
+
+<div id="menuPop" class="pop"></div>
+<div id="subPop" class="pop"></div>
+<div id="dialog" class="dialog hidden"><div class="dbox"><div class="dtitle"><span></span><button class="dx">×</button></div><div class="dbody"></div>
+  <div class="dbtns"><button class="ok">OK</button><button class="cancel">Cancel</button></div></div></div>
+
+<script src="/monaco/vs/loader.js"></script>
+<script src="/web/masm.js"></script>
+<script src="/web/app.js"></script>
+</body>
+</html>
