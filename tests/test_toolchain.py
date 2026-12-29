@@ -63,7 +63,7 @@ class Samples(unittest.TestCase):
 
     @unittest.skipUnless(LLVM and not any("cdb" in m or "Wine" in m for m in MISSING), "needs LLVM and the debugger")
     def test_x64_debug(self):
-        d, s = self.debug(Session, "sum64.asm", [11, 12, 13, 14])
+        d, s = self.debug(Session, "sum64.asm", [11, 12, 13, 14, 15])
         self.assertEqual(s["regs"][0]["value"], "000000000000000B")
         self.assertEqual(s["vars"][0]["values"], [11])
         self.assertEqual(len(s["stack"]), 16)
