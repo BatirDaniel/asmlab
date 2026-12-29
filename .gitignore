@@ -1,0 +1,16 @@
+# dependencies and environments
+node_modules/
+.venv/
+.venv-win/
+__pycache__/
+*.pyc
+
+# build output
+build/
+dist/
+*.dmg
+
+# local settings and files
+config.json
+.DS_Store
+.claude/
