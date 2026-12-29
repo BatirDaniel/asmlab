@@ -65,13 +65,12 @@ Settings are in `%LOCALAPPDATA%\AsmLab`.
 
 ### Windows status
 
-Tested automatically on GitHub's Windows machines, on every change: building the app, the tests that need no assembler, and building and running a 64-bit program.
+Tested automatically on GitHub's Windows machines, on every change: building the app, the tests that need no assembler, and building, running and debugging a 64-bit program.
 
 Not tested yet on a real Windows computer:
 
 - the app window and its menus, and the installer
 - 32-bit and DOS programs, which need MASM32 and the Irvine library
-- debugging with `cdb`, beyond the parsing of its output
 - listings made by the newer `ml.exe` from Visual Studio, which the debugger reads to find line addresses
 - debugging DOS programs with the Windows version of DOSBox-X
 
